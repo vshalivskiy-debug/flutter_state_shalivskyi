@@ -1,9 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/history_entry.dart';
 import 'history_screen.dart';
-import '../state/counter_state.dart';
+
 class CounterScreen extends StatefulWidget {
-  const CounterScreen({super.key});
+  final int counter;
+  final List<HistoryEntry> history;
+  final void Function(int, String) onChangeCounter;
+  final VoidCallback onClearHistory;
+
+  const CounterScreen({
+    super.key,
+    required this.counter,
+    required this.history,
+    required this.onChangeCounter,
+    required this.onClearHistory,
+  });
 
   @override
   State<CounterScreen> createState() =>
@@ -11,27 +22,21 @@ class CounterScreen extends StatefulWidget {
 }
 
 class _CounterScreenState extends State<CounterScreen> {
- final CounterState state = CounterState();
-
-int get counter => state.counter;
-int get step => state.step;
-List<HistoryEntry> get history => state.history;
+  int step = 1;
 
   void changeCounter(int value, String action) {
     if (value < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Значення не може бути від’ємним!',
+            'Значення не може бути від’ємним',
           ),
         ),
       );
       return;
     }
 
-        setState(() {
-      state.changeCounter(value, action);
-    });
+    widget.onChangeCounter(value, action);
   }
 
   Future<void> openHistory() async {
@@ -39,7 +44,7 @@ List<HistoryEntry> get history => state.history;
       context,
       MaterialPageRoute(
         builder: (context) => HistoryScreen(
-          history: List.unmodifiable(history),
+          history: List.unmodifiable(widget.history),
         ),
       ),
     );
@@ -47,30 +52,30 @@ List<HistoryEntry> get history => state.history;
     if (!mounted) return;
 
     if (cleared == true) {
-      setState(() {
-       state.clearHistory();
-      });
+      widget.onClearHistory();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('BUILD: CounterScreen');
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Лічильник'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            onPressed: openHistory,
-            icon: Badge(
-              label: Text('${history.length}'),
-              child: const Icon(Icons.history),
-            ),
-          ),
-          const SizedBox(width: 12),
-        ],
+      
+       appBar: AppBar(
+  backgroundColor: Colors.blue,
+  foregroundColor: Colors.white,
+  title: const Text('Лічильник'),
+  actions: [
+    IconButton(
+      onPressed: openHistory,
+      icon: Badge(
+        label: Text('${widget.history.length}'),
+        child: const Icon(Icons.history),
       ),
+    ),
+  ],
+),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -80,7 +85,7 @@ List<HistoryEntry> get history => state.history;
               style: TextStyle(fontSize: 24),
             ),
             Text(
-              '$counter',
+              '${widget.counter}',
               style: const TextStyle(
                 fontSize: 80,
                 fontWeight: FontWeight.bold,
@@ -108,28 +113,28 @@ List<HistoryEntry> get history => state.history;
               selected: {step},
               onSelectionChanged: (values) {
                 setState(() {
-                 state.changeStep(values.first);
+                  step = values.first;
                 });
               },
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 FilledButton(
                   onPressed: () {
                     changeCounter(
-                      counter - step,
+                      widget.counter - step,
                       'Зменшення',
                     );
                   },
-                  child: const Text('−'),
+                  child: const Text('-'),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 20),
                 FilledButton(
                   onPressed: () {
                     changeCounter(
-                      counter + step,
+                      widget.counter + step,
                       'Збільшення',
                     );
                   },
@@ -150,10 +155,10 @@ List<HistoryEntry> get history => state.history;
               icon: const Icon(Icons.history),
               label: const Text('Переглянути історію'),
             ),
+
           ],
         ),
       ),
     );
   }
 }
-
