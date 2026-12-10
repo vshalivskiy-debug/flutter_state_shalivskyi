@@ -1,17 +1,17 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import '../models/history_entry.dart';
+import '../state/counter_scope.dart';
 
 class HistoryScreen extends StatelessWidget {
-  final List<HistoryEntry> history;
-
-  const HistoryScreen({
-    super.key,
-    required this.history,
-  });
+  const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('BUILD: HistoryScreen');
+
+    final state = CounterScope.of(context);
+    final history = state.history;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Історія змін'),
@@ -40,12 +40,10 @@ class HistoryScreen extends StatelessWidget {
                       return Card(
                         margin: const EdgeInsets.all(8),
                         child: ListTile(
-                          leading: const Icon(
-                            Icons.history,
-                          ),
+                          leading: const Icon(Icons.history),
                           title: Text(entry.action),
                           subtitle: Text(
-                           entry.time.toString().substring(0, 19),
+                            entry.time.toString().substring(0, 19),
                           ),
                           trailing: Text(
                             '${entry.before} → ${entry.after}',
@@ -64,7 +62,7 @@ class HistoryScreen extends StatelessWidget {
               onPressed: history.isEmpty
                   ? null
                   : () {
-                      Navigator.pop(context, true);
+                      state.clearHistory();
                     },
               icon: const Icon(Icons.delete),
               label: const Text('Очистити історію'),

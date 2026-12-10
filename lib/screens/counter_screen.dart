@@ -1,21 +1,10 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import '../models/history_entry.dart';
+import '../state/counter_scope.dart';
 import 'history_screen.dart';
 
 class CounterScreen extends StatefulWidget {
-  final int counter;
-  final List<HistoryEntry> history;
-  final void Function(int, String) onChangeCounter;
-  final VoidCallback onClearHistory;
-
-  const CounterScreen({
-    super.key,
-    required this.counter,
-    required this.history,
-    required this.onChangeCounter,
-    required this.onClearHistory,
-  });
+  const CounterScreen({super.key});
 
   @override
   State<CounterScreen> createState() =>
@@ -37,46 +26,39 @@ class _CounterScreenState extends State<CounterScreen> {
       return;
     }
 
-    widget.onChangeCounter(value, action);
+    CounterScope.of(context).changeCounter(value, action);
   }
 
-  Future<void> openHistory() async {
-    final cleared = await Navigator.push<bool>(
+  void openHistory() {
+    Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => HistoryScreen(
-          history: List.unmodifiable(widget.history),
-        ),
+        builder: (context) => const HistoryScreen(),
       ),
     );
-
-    if (!mounted) return;
-
-    if (cleared == true) {
-      widget.onClearHistory();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     debugPrint('BUILD: CounterScreen');
 
+    final state = CounterScope.of(context);
+
     return Scaffold(
-      
-       appBar: AppBar(
-  backgroundColor: Colors.blue,
-  foregroundColor: Colors.white,
-  title: const Text('Лічильник'),
-  actions: [
-    IconButton(
-      onPressed: openHistory,
-      icon: Badge(
-        label: Text('${widget.history.length}'),
-        child: const Icon(Icons.history),
+      appBar: AppBar(
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+        title: const Text('Лічильник'),
+        actions: [
+          IconButton(
+            onPressed: openHistory,
+            icon: Badge(
+              label: Text('${state.history.length}'),
+              child: const Icon(Icons.history),
+            ),
+          ),
+        ],
       ),
-    ),
-  ],
-),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -86,7 +68,7 @@ class _CounterScreenState extends State<CounterScreen> {
               style: TextStyle(fontSize: 24),
             ),
             Text(
-              '${widget.counter}',
+              '${state.counter}',
               style: const TextStyle(
                 fontSize: 80,
                 fontWeight: FontWeight.bold,
@@ -125,7 +107,7 @@ class _CounterScreenState extends State<CounterScreen> {
                 FilledButton(
                   onPressed: () {
                     changeCounter(
-                      widget.counter - step,
+                      state.counter - step,
                       'Зменшення',
                     );
                   },
@@ -135,7 +117,7 @@ class _CounterScreenState extends State<CounterScreen> {
                 FilledButton(
                   onPressed: () {
                     changeCounter(
-                      widget.counter + step,
+                      state.counter + step,
                       'Збільшення',
                     );
                   },
@@ -156,7 +138,6 @@ class _CounterScreenState extends State<CounterScreen> {
               icon: const Icon(Icons.history),
               label: const Text('Переглянути історію'),
             ),
-
           ],
         ),
       ),
