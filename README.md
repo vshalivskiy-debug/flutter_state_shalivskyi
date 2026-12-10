@@ -26,6 +26,9 @@
 ## Структура проєкту
 
 - lib/main.dart — основний код застосунку.
+- lib/screens/counter_screen.dart — головний екран лічильника.
+- lib/screens/history_screen.dart — екран історії змін.
+- lib/state/counter_state.dart — управління станом застосунку.
 - test/widget_test.dart — автоматизовані тести.
 - docs/ — скріншоти роботи застосунку.
 - pubspec.yaml — конфігурація проєкту.
