@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../state/counter_scope.dart';
+import '../widgets/counter_display.dart';
 import 'history_screen.dart';
 
 class CounterScreen extends StatefulWidget {
@@ -67,14 +68,7 @@ class _CounterScreenState extends State<CounterScreen> {
               'Поточне значення',
               style: TextStyle(fontSize: 24),
             ),
-            Text(
-              '${state.counter}',
-              style: const TextStyle(
-                fontSize: 80,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
-              ),
-            ),
+            CounterDisplay(value: state.counter),
             const SizedBox(height: 20),
             const Text('Оберіть крок:'),
             const SizedBox(height: 10),
