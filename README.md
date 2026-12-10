@@ -79,6 +79,7 @@ Git-тег: `stage-2-inherited`.
 - lib/screens/history_screen.dart — екран історії змін.
 - lib/state/counter_state.dart — управління спільним станом.
 - lib/state/counter_scope.dart — реалізація InheritedNotifier.
+- lib/widgets/counter_display.dart — окремий віджет відображення значення лічильника.
 - test/widget_test.dart — автоматизовані тести.
 - docs/ — скріншоти роботи застосунку.
 - pubspec.yaml — конфігурація проєкту.
